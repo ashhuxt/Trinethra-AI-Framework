@@ -1,0 +1,26 @@
+node_id,question_text,option_a_text,option_a_leads_to,option_b_text,option_b_leads_to,axis_type
+1,Supervisor feedback was critical. Your first thought?,I need to fix my approach.,2,The supervisor is biased/wrong.,3,Locus
+2,Was the error due to skill gap or lack of effort?,Skill gap; I need training.,4,Effort; I wasn't focused.,5,Locus
+3,Did you communicate the constraints beforehand?,"No, I should have flagged them.",2,"Yes, they just didn't listen.",6,Locus
+4,Are you willing to re-do the task tonight?,"Yes, to ensure quality.",7,"I'll do it, but it's unfair.",8,Locus
+5,Why was the focus lacking during the task?,Personal distractions.,7,The environment was chaotic.,6,Locus
+6,"If the situation is 'out of your hands,' what's next?",Adapt to the chaos.,8,Wait for better conditions.,9,Locus
+7,You've taken ownership. What is the root cause?,My technical execution.,10,My time management.,11,Locus
+8,You feel it's unfair. Does that change the result?,"No, result still needs fixing.",7,"Yes, I feel demotivated.",9,Locus
+9,Why did you take this specific task?,To help the team succeed.,10,Because it was assigned to me.,12,Contribution
+10,Does the feedback affect your sense of value?,"No, it's a tool for growth.",11,"Yes, I feel underappreciated.",13,Contribution
+11,Will you share these 'lessons learned' with others?,"Yes, to prevent team errors.",17,Only if I'm asked.,14,Contribution
+12,You did 'your part.' Is that enough for success?,"No, the whole project matters.",10,"Yes, I fulfilled my contract.",15,Contribution
+13,What do you expect from the supervisor now?,Clearer guidance next time.,14,An apology or acknowledgment.,16,Contribution
+14,Is your primary goal learning or completion?,Learning for future impact.,17,Getting the task over with.,18,Contribution
+15,"If the team fails but you 'did your job,' how do you feel?",Responsible for the team.,11,Safe and blameless.,16,Contribution
+16,Does the low stipend affect your effort here?,"No, I committed to the goal.",14,"Yes, it's not worth the stress.",18,Contribution
+17,Who suffers most if this feedback is ignored?,The end-user/customer.,19,Me and my reputation.,20,Concern
+18,"If you quit now, what happens to the project?",The team loses momentum.,21,They'll find someone else.,22,Concern
+19,How does your work impact the customer's life?,It solves a critical problem.,23,It's just a digital tool.,24,Concern
+20,Is your reputation based on ego or utility?,Utility to the team.,21,Personal perfectionism.,22,Concern
+21,Can the project survive without your fix?,"No, every component matters.",23,"Yes, but it'll be mediocre.",24,Concern
+22,Why stay in the 'narrow circle' of self-concern?,Fear of failing the team.,21,To protect my peace of mind.,25,Concern
+23,RESULT 1 (Growth Mindset): You view work as a service.,End Journey,-1,End Journey,-1,Terminal
+24,RESULT 2 (Fixed Mindset): You view work as a transaction.,End Journey,-1,End Journey,-1,Terminal
+25,RESULT 3 (Avoidant Mindset): You view work as a burden.,End Journey,-1,End Journey,-1,Terminal

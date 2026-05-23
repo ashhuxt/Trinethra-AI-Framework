@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trinethra: Supervisor Feedback Analyzer</title>
+    <style>
+        :root { --primary: #3498db; --secondary: #2ecc71; --danger: #e74c3c; --dark: #2c3e50; --light: #f4f7f6; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--light); color: var(--dark); margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { color: var(--dark); margin: 0; font-size: 2.5rem; }
+        .subtitle { color: #7f8c8d; font-size: 1rem; }
+
+        .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-bottom: 20px; }
+
+        textarea { width: 100%; height: 200px; padding: 15px; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem; box-sizing: border-box; transition: border-color 0.3s; }
+        textarea:focus { border-color: var(--primary); outline: none; }
+
+        .btn-container { margin-top: 15px; text-align: center; }
+        button { padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; transition: 0.3s; background: var(--primary); color: white; font-weight: bold; font-size: 1rem; }
+        button:hover { background: #2980b9; transform: translateY(-2px); }
+        button.secondary { background: #95a5a6; margin-top: 20px; }
+
+        #results { display: none; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .section { background: #fff; padding: 1.5rem; border-radius: 8px; border-left: 5px solid var(--primary); }
+        .section h3 { margin-top: 0; color: var(--dark); font-size: 1.1rem; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+
+        .score-box { text-align: center; padding: 20px; border-radius: 8px; background: #ebf5fb; margin-bottom: 20px; }
+        .score-value { font-size: 3rem; font-weight: bold; color: var(--primary); }
+
+        .evidence-item { margin-bottom: 10px; padding: 8px; border-radius: 4px; font-size: 0.9rem; background: #f9f9f9; }
+        .tag { font-size: 0.7rem; font-weight: bold; padding: 2px 6px; border-radius: 3px; text-transform: uppercase; margin-left: 5px; }
+        .pos { background: #d4edda; color: #155724; }
+        .neg { background: #f8d7da; color: #721c24; }
+        .neu { background: #e2e3e5; color: #383d41; }
+
+        #status { color: var(--primary); font-weight: bold; display: none; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Trinethra</h1>
+        <p class="subtitle">DeepThought Supervisor Feedback Analysis Tool</p>
+    </header>
+
+    <!-- Phase 1: Input Section -->
+    <div id="input-section" class="card">
+        <h2>New Transcript Analysis</h2>
+        <p>Paste the supervisor call transcript below to generate a behavioral draft.</p>
+        <textarea id="transcriptInput" placeholder="Enter transcript here..."></textarea>
+        <div class="btn-container">
+            <button onclick="analyzeTranscript()">Run Scientific Analysis</button>
+            <p id="status">Calling local Llama 3.2 via Ollama...</p>
+        </div>
+    </div>
+
+    <!-- Phase 2: Results Section -->
+    <div id="results">
+        <div class="score-box">
+            <div>Suggested Rubric Score</div>
+            <div class="score-value" id="resScore">--</div>
+            <p id="resJustification"></p>
+        </div>
+
+        <div class="grid">
+            <div class="section">
+                <h3>Extracted Evidence</h3>
+                <div id="resEvidence"></div>
+            </div>
+            <div class="section">
+                <h3>KPI Mapping</h3>
+                <div id="resKPIs"></div>
+            </div>
+            <div class="section">
+                <h3>Gap Analysis</h3>
+                <p id="resGaps"></p>
+            </div>
+            <div class="section">
+                <h3>Follow-up Questions</h3>
+                <ul id="resQuestions"></ul>
+            </div>
+        </div>
+
+        <div style="text-align: center;">
+            <button class="secondary" onclick="location.reload()">Start New Analysis</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function analyzeTranscript() {
+        const text = document.getElementById('transcriptInput').value;
+        if (!text) { alert("Please paste a transcript first."); return; }
+
+        document.getElementById('status').style.display = 'block';
+
+        try {
+            const response = await fetch('/api/analysis', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ transcript: text })
+            });
+
+            const data = await response.json();
+            displayResults(data);
+        } catch (error) {
+            console.error("Error:", error);
+            alert("Connection error. Ensure your Spring Boot backend and Ollama are running.");
+        } finally {
+            document.getElementById('status').style.display = 'none';
+        }
+    }
+
+    function displayResults(data) {
+        document.getElementById('input-section').style.display = 'none';
+        document.getElementById('results').style.display = 'block';
+
+        // Set Score & Justification
+        document.getElementById('resScore').innerText = data.score + "/10";
+        document.getElementById('resJustification').innerText = data.justification;
+
+        // Set Evidence
+        const evidenceDiv = document.getElementById('resEvidence');
+        evidenceDiv.innerHTML = data.evidence.map(e => `
+            <div class="evidence-item">
+                "${e.quote}" <span class="tag ${e.sentiment.toLowerCase().slice(0,3)}">${e.sentiment}</span>
+            </div>
+        `).join('');
+
+        // Set KPIs
+        document.getElementById('resKPIs').innerHTML = data.kpis.map(k =>
+            `<span class="tag" style="background:#eef; color:#336; padding:5px; display:inline-block; margin:2px;">${k}</span>`
+        ).join('');
+
+        // Set Gaps
+        document.getElementById('resGaps').innerText = data.gaps;
+
+        // Set Questions
+        document.getElementById('resQuestions').innerHTML = data.questions.map(q => `<li>${q}</li>`).join('');
+    }
+</script>
+</body>
+</html>
